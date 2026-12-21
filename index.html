@@ -272,11 +272,19 @@ footer{padding:48px 0 40px;margin-top:40px;border-top:1px solid var(--line);disp
   let w, h, nodes = [], mx = -9999, my = -9999, raf = 0, rgb = '42,79,168';
   const LINK = 130, NEAR = 170;
 
+  // Ajusta el canvas al tamaño actual. Los nodos solo se reparten de nuevo si
+  // cambia el ancho: en el celular la altura cambia al hacer scroll (la barra
+  // de direcciones aparece y desaparece) y no debe reacomodar la red.
   function build() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = w;
     w = c.clientWidth; h = c.clientHeight;
     c.width = w * dpr; c.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (w === pw && nodes.length) {
+      for (const p of nodes) if (p.y > h) p.y = Math.random() * h;
+      return;
+    }
     const n = Math.min(70, Math.round(w * h / 20000));
     nodes = Array.from({ length: n }, () => ({
       x: Math.random() * w, y: Math.random() * h,
